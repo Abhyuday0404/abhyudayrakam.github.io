@@ -1,3 +1,5 @@
+import './motion.js';
+
 const toggle = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.nav-links');
 const header = document.querySelector('.topbar');
@@ -28,7 +30,7 @@ if (toggle && nav) {
   document.addEventListener('click', event => {
     if (!header?.contains(event.target)) closeMenu();
   });
-  window.matchMedia('(min-width: 761px)').addEventListener('change', closeMenu);
+  window.matchMedia('(min-width: 701px)').addEventListener('change', closeMenu);
   document.documentElement.classList.add('js-ready');
 }
 
@@ -57,97 +59,128 @@ window.addEventListener('scroll', scheduleScroll, { passive: true });
 window.addEventListener('resize', scheduleScroll);
 updateScroll();
 
-// Reveal once when the work enters view. No dependency, scroll hijacking, or hidden fallback.
-let observer;
-const revealGroups = [
-  '.hero-copy > *',
-  '.hero-card',
-  '.section-heading',
-  '.about-card',
-  '.skills-list > span',
-  '.project-card',
-  '.contact-card',
-  '.contact-form > .form-field',
-  '.contact-form > .form-actions'
-];
-const revealSelector = revealGroups.join(', ');
-const targets = [...document.querySelectorAll(revealSelector)];
-function setupReveals() {
-  observer?.disconnect();
-  observer = undefined;
-  targets.forEach(el => {
-    el.classList.remove('is-pending');
-    el.classList.add('is-visible');
-  });
-  if (motion.matches || !('IntersectionObserver' in window)) return;
-  observer = new IntersectionObserver((entries, activeObserver) => {
-    if (observer !== activeObserver) return;
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.remove('is-pending');
-      entry.target.classList.add('is-visible');
-      activeObserver.unobserve(entry.target);
-    });
-  }, { threshold: 0, rootMargin: '0px 0px 64px 0px' });
-  targets.forEach(el => {
-    el.dataset.reveal = '';
-    const siblings = [...el.parentElement.children].filter(sibling => sibling.matches(revealSelector));
-    const position = siblings.indexOf(el);
-    const delay = el.parentElement.classList.contains('skills-list') ? (position % 6) * 45 : Math.min(position, 3) * 65;
-    el.style.setProperty('--reveal-delay', delay + 'ms');
-    observer.observe(el);
-    el.classList.remove('is-visible');
-    el.classList.add('is-pending');
-  });
+// Theme: follows the system until the visitor picks one.
+const root = document.documentElement;
+const lightQuery = window.matchMedia('(prefers-color-scheme: light)');
+function savedTheme() { try { return localStorage.getItem('theme'); } catch { return null; } }
+function applyTheme(theme) {
+  root.dataset.theme = theme;
+  document.getElementById('theme-color')?.setAttribute('content', theme === 'light' ? '#f6f8fc' : '#090d14');
+  document.querySelector('.theme-toggle')?.setAttribute('aria-label', `Switch to ${theme === 'light' ? 'dark' : 'light'} theme`);
+  window.dispatchEvent(new Event('themechange'));
 }
-setupReveals();
-motion.addEventListener('change', setupReveals);
-// Preserve browser find, anchor navigation, and keyboard access through pending content.
-document.addEventListener('focusin', event => {
-  const pending = event.target.closest?.('.is-pending');
-  if (pending) {
-    pending.removeAttribute('data-reveal');
-    pending.classList.remove('is-pending');
-    pending.classList.add('is-visible');
-    observer?.unobserve(pending);
-  }
+document.querySelector('.theme-toggle')?.addEventListener('click', () => {
+  const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+  try { localStorage.setItem('theme', next); } catch { /* private mode */ }
+  applyTheme(next);
 });
-window.addEventListener('beforeprint', () => targets.forEach(el => el.classList.remove('is-pending')));
+lightQuery.addEventListener('change', () => { if (!savedTheme()) applyTheme(lightQuery.matches ? 'light' : 'dark'); });
 
-// Pointer accents are confined to their surfaces and never run on touch devices.
-const precisePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-const interactiveSurfaces = [...document.querySelectorAll('.hero-card, .project-card')];
-interactiveSurfaces.forEach(surface => {
-  let frame = 0;
-  function reset() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    surface.style.removeProperty('--pointer-x');
-    surface.style.removeProperty('--pointer-y');
-    surface.style.removeProperty('--signature-x');
-    surface.style.removeProperty('--signature-y');
-    surface.classList.remove('pointer-active');
-  }
-  surface.addEventListener('pointermove', event => {
-    if (motion.matches || !precisePointer.matches || event.pointerType === 'touch') return;
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      const box = surface.getBoundingClientRect();
-      const x = Math.max(0, Math.min(box.width, event.clientX - box.left));
-      const y = Math.max(0, Math.min(box.height, event.clientY - box.top));
-      surface.style.setProperty('--pointer-x', x + 'px');
-      surface.style.setProperty('--pointer-y', y + 'px');
-      surface.style.setProperty('--signature-x', ((x / box.width - .5) * 10) + 'px');
-      surface.style.setProperty('--signature-y', ((y / box.height - .5) * 8) + 'px');
-      surface.classList.add('pointer-active');
-      frame = 0;
+// Cursor glow on cards.
+document.querySelectorAll('.card').forEach(card => card.addEventListener('pointermove', event => {
+  const box = card.getBoundingClientRect();
+  card.style.setProperty('--x', `${event.clientX - box.left}px`);
+  card.style.setProperty('--y', `${event.clientY - box.top}px`);
+}));
+
+// Hero name made of particles: they assemble into the heading and scatter from the pointer.
+// The real <h1> stays underneath for layout, screen readers and reduced motion.
+const canvas = document.querySelector('.particles');
+const context = canvas?.getContext('2d');
+if (context && !motion.matches) {
+  const stage = canvas.parentElement;
+  const hero = stage.closest('.hero');
+  const name = stage.querySelector('.hero-name');
+  const PAD_X = 160, PAD_Y = 60; // room around the heading for particles to fly
+  let dots = [], width = 0, height = 0, size = 3, frame = 0, inView = true, colours = [];
+  const pointer = { x: -999, y: -999 };
+
+  const readColours = () => { const s = getComputedStyle(root); colours = [s.getPropertyValue('--text').trim(), s.getPropertyValue('--accent').trim()]; };
+  const scatter = () => dots.forEach(d => { d.x = Math.random() * width; d.y = Math.random() * height; d.vx = d.vy = 0; });
+
+  // Draw each line off screen exactly where the heading lays it out, then sample the filled pixels.
+  const targets = () => {
+    const buffer = document.createElement('canvas');
+    buffer.width = Math.round(width); buffer.height = Math.round(height);
+    const b = buffer.getContext('2d', { willReadFrequently: true });
+    const points = [];
+    [...name.children].forEach((line, index) => {
+      const style = getComputedStyle(line);
+      const fontSize = parseFloat(style.fontSize);
+      const gap = Math.max(3, Math.round(fontSize / 34));
+      size = gap - 0.8;
+      b.clearRect(0, 0, buffer.width, buffer.height);
+      b.font = `700 ${fontSize}px 'Space Grotesk', system-ui, sans-serif`;
+      if ('letterSpacing' in b) b.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+      const text = line.textContent.toUpperCase();
+      const metrics = b.measureText(text);
+      const ascent = metrics.fontBoundingBoxAscent, descent = metrics.fontBoundingBoxDescent;
+      const left = PAD_X + name.offsetLeft + line.offsetLeft;
+      const top = PAD_Y + name.offsetTop + line.offsetTop;
+      b.fillText(text, left, top + (line.offsetHeight - ascent - descent) / 2 + ascent);
+      const data = b.getImageData(0, 0, buffer.width, buffer.height).data;
+      const bottom = Math.min(buffer.height, Math.ceil(top + line.offsetHeight + fontSize * 0.2));
+      for (let y = Math.max(0, Math.floor(top - fontSize * 0.2)); y < bottom; y += gap)
+        for (let x = 0; x < buffer.width; x += gap)
+          if (data[(y * buffer.width + x) * 4 + 3] > 128) points.push({ hx: x, hy: y, line: index, width: metrics.width });
     });
+    return points;
+  };
+
+  const step = time => {
+    // The two lines drift apart as the hero scrolls away.
+    const box = hero.getBoundingClientRect();
+    const away = Math.max(0, Math.min(1, -box.top / box.height));
+    context.clearRect(0, 0, width, height);
+    for (let line = 0; line < 2; line++) {
+      context.fillStyle = colours[line];
+      for (let i = 0; i < dots.length; i++) {
+        const d = dots[i];
+        if (d.line !== line) continue;
+        const hx = d.hx + (line ? 1 : -1) * away * d.width * 0.18;
+        d.vx += (hx + Math.sin(time / 700 + i) * 0.6 - d.x) * 0.018;
+        d.vy += (d.hy + Math.cos(time / 800 + i) * 0.6 - d.y) * 0.018;
+        const dx = d.x - pointer.x, dy = d.y - pointer.y, distance = Math.hypot(dx, dy);
+        if (distance < 80 && distance > 0.1) { const push = (80 - distance) / 18; d.vx += dx / distance * push; d.vy += dy / distance * push; }
+        d.vx *= 0.84; d.vy *= 0.84; d.x += d.vx; d.y += d.vy;
+        context.fillRect(d.x - size / 2, d.y - size / 2, size, size);
+      }
+    }
+    frame = requestAnimationFrame(step);
+  };
+  const sync = () => {
+    cancelAnimationFrame(frame);
+    if (inView && !document.hidden && dots.length) frame = requestAnimationFrame(step);
+  };
+  const build = () => {
+    const w = stage.offsetWidth + PAD_X * 2, h = stage.offsetHeight + PAD_Y * 2;
+    if (!stage.offsetWidth || (w === width && h === height)) return;
+    width = w; height = h;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = width * ratio; canvas.height = height * ratio;
+    canvas.style.cssText = `left:${-PAD_X}px;top:${-PAD_Y}px;width:${width}px;height:${height}px`;
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    dots = targets();
+    scatter();
+    stage.classList.add('has-particles');
+    sync();
+  };
+  readColours();
+  document.fonts.load("700 100px 'Space Grotesk'").catch(() => {}).then(() => {
+    new ResizeObserver(build).observe(stage);
+    new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); }).observe(hero);
   });
-  surface.addEventListener('pointerleave', reset);
-  motion.addEventListener('change', reset);
-  precisePointer.addEventListener('change', reset);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
-});
+  window.addEventListener('pointermove', e => {
+    const box = canvas.getBoundingClientRect();
+    pointer.x = e.clientX - box.left; pointer.y = e.clientY - box.top;
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { pointer.x = pointer.y = -999; });
+  // Assemble as the loading screen lifts, so the visitor sees it happen.
+  window.addEventListener('hero-intro', scatter);
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('themechange', readColours);
+}
+applyTheme(root.dataset.theme || 'dark');
 
 const contactForm = document.querySelector('.contact-form');
 if (contactForm) {
