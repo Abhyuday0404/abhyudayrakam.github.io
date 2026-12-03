@@ -142,7 +142,7 @@ html.loading .loader { display: grid; position: fixed; inset: 0; z-index: 200; p
 
 .hero { display: grid; min-height: 100svh; padding: 90px 0 2rem; overflow: clip; }
 .hero-inner { display: grid; grid-template-rows: 1fr auto; gap: 1.5rem; }
-.hero-stage { position: relative; display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'hello role' 'name role'; align-content: center; align-items: end; column-gap: 2rem; min-height: 440px; padding-bottom: 1rem; max-width: 100%; }
+.hero-stage { position: relative; display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'hello role' 'name role'; align-content: center; align-items: end; column-gap: 2rem; min-height: min(440px, 50svh); padding-bottom: 1rem; max-width: 100%; }
 .particles { position: absolute; z-index: 1; pointer-events: none; }
 .has-particles .hero-name span { color: transparent; }
 .hero-hello { grid-area: hello; position: relative; font: 1.1rem var(--mono); color: var(--accent); }
@@ -179,8 +179,6 @@ html.loading .loader { display: grid; position: fixed; inset: 0; z-index: 200; p
 .timeline > li { padding-left: 2rem; }
 .timeline > li::before { left: -3.5px; }
 
-.giant { font: 700 clamp(3.5rem, 16vw, 14rem)/1.05 var(--display); text-align: center; white-space: nowrap; overflow: hidden; letter-spacing: -.04em; color: var(--accent); }
-
 .story-dialog { width: min(680px, calc(100% - 2rem)); max-height: 85vh; padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); }
 .story-dialog::backdrop { background: rgb(3 6 12 / .7); backdrop-filter: blur(5px); }
 .story-dialog[open] { animation: pop .45s var(--ease); }
@@ -208,6 +206,14 @@ html.loading .loader { display: grid; position: fixed; inset: 0; z-index: 200; p
 @media (prefers-reduced-motion: reduce) {
   .swap span { translate: none; }
 }
+
+/* Résumé download: stays in the bottom-right corner and bobs gently. */
+.resume-fab { position: fixed; z-index: 60; right: max(1rem, env(safe-area-inset-right)); bottom: max(1.2rem, env(safe-area-inset-bottom)); gap: .45rem; border-radius: 999px; box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--accent) 75%, transparent); animation: bob 2.8s ease-in-out infinite; }
+.resume-fab:hover { animation-play-state: paused; }
+/* Room below the first screen and the footer so the button never covers their links. */
+.hero { padding-bottom: 5.5rem; }
+footer { padding-bottom: 5.5rem; }
+@keyframes bob { 50% { translate: 0 -7px; } }
 
 /* Sideways entrance offsets must never widen the page on phones. */
 #services, #research, #contact { overflow-x: clip; }

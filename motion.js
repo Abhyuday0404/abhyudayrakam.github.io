@@ -96,7 +96,7 @@ function heroIntro() {
     .call(() => window.dispatchEvent(new Event('hero-intro')), null, 0.01)
     .from('.hero-hello, .hero-role', { autoAlpha: 0, x: -50, duration: 0.9, stagger: 0.12 }, 0.35)
     .from('.hero-foot > *', { autoAlpha: 0, y: 40, duration: 0.8, stagger: 0.1 }, 0.55)
-    .from('.topbar, .rail', { autoAlpha: 0, duration: 0.8 }, 0.5);
+    .from('.topbar, .rail, .resume-fab',{ autoAlpha: 0, duration: 0.8 }, 0.5);
 
   // The hero recedes as it scrolls away.
   const scrub = () => ({ trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true });
@@ -142,10 +142,6 @@ function scrollScenes() {
   heading('#contact h2');
   rise('#contact .intro', '#contact .intro');
   rise('.contact-form > .form-field, .contact-form > .form-actions', '.contact-form', { stagger: 0.08, y: 40 });
-
-  const giant = SplitText.create('.giant', { type: 'chars', aria: 'none' });
-  gsap.from(giant.chars, { yPercent: 100, ease: 'back.out(2)', stagger: 0.06,
-    scrollTrigger: { trigger: '.giant', start: 'top bottom', end: 'bottom bottom', scrub: 0.5 } });
 }
 
 // Each card swings in from its side, then its contents assemble.
