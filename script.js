@@ -65,7 +65,7 @@ const lightQuery = window.matchMedia('(prefers-color-scheme: light)');
 function savedTheme() { try { return localStorage.getItem('theme'); } catch { return null; } }
 function applyTheme(theme) {
   root.dataset.theme = theme;
-  document.getElementById('theme-color')?.setAttribute('content', theme === 'light' ? '#f6f8fc' : '#090d14');
+  document.getElementById('theme-color')?.setAttribute('content', theme === 'light' ? '#eef2fb' : '#090d14');
   document.querySelector('.theme-toggle')?.setAttribute('aria-label', `Switch to ${theme === 'light' ? 'dark' : 'light'} theme`);
   window.dispatchEvent(new Event('themechange'));
 }
@@ -95,7 +95,15 @@ if (context && !motion.matches) {
   let dots = [], width = 0, height = 0, size = 3, frame = 0, inView = true, colours = [];
   const pointer = { x: -999, y: -999 };
 
-  const readColours = () => { const s = getComputedStyle(root); colours = [s.getPropertyValue('--text').trim(), s.getPropertyValue('--accent').trim()]; };
+  // On a light page gaps between dots look like dirt, so there they overlap and hold stiller.
+  let grow = 0, wobble = 0.6;
+  const readColours = () => {
+    const s = getComputedStyle(root);
+    colours = [s.getPropertyValue('--text').trim(), s.getPropertyValue('--accent').trim()];
+    const light = root.dataset.theme === 'light';
+    grow = light ? 1.2 : 0;
+    wobble = light ? 0.1 : 0.6;
+  };
   const scatter = () => dots.forEach(d => { d.x = Math.random() * width; d.y = Math.random() * height; d.vx = d.vy = 0; });
 
   // Draw each line off screen exactly where the heading lays it out, then sample the filled pixels.
@@ -138,12 +146,12 @@ if (context && !motion.matches) {
         const d = dots[i];
         if (d.line !== line) continue;
         const hx = d.hx + (line ? 1 : -1) * away * d.width * 0.18;
-        d.vx += (hx + Math.sin(time / 700 + i) * 0.6 - d.x) * 0.018;
-        d.vy += (d.hy + Math.cos(time / 800 + i) * 0.6 - d.y) * 0.018;
+        d.vx += (hx + Math.sin(time / 700 + i) * wobble - d.x) * 0.018;
+        d.vy += (d.hy + Math.cos(time / 800 + i) * wobble - d.y) * 0.018;
         const dx = d.x - pointer.x, dy = d.y - pointer.y, distance = Math.hypot(dx, dy);
         if (distance < 80 && distance > 0.1) { const push = (80 - distance) / 18; d.vx += dx / distance * push; d.vy += dy / distance * push; }
         d.vx *= 0.84; d.vy *= 0.84; d.x += d.vx; d.y += d.vy;
-        context.fillRect(d.x - size / 2, d.y - size / 2, size, size);
+        context.fillRect(d.x - (size + grow) / 2, d.y - (size + grow) / 2, size + grow, size + grow);
       }
     }
     frame = requestAnimationFrame(step);

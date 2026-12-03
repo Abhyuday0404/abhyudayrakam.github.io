@@ -8,7 +8,7 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f6f8fc; --surface: #ffffff; --text: #0d1626; --muted: #505d74; --border: #dbe2ee;
+  --bg: #eef2fb; --surface: #ffffff; --text: #0d1626; --muted: #4a5771; --border: #d2dbee;
   --accent: #2354d8; --accent-2: #07755a; --on-accent: #ffffff; --error: #b3261e;
 }
 * { box-sizing: border-box; }
@@ -259,3 +259,17 @@ footer { padding-bottom: 5.5rem; }
 .cursor-live.has-cursor input, .cursor-live.has-cursor textarea { cursor: text; }
 .cursor-live.has-cursor select { cursor: pointer; }
 @keyframes cursor-spin { to { rotate: 1turn; } }
+
+/* Light theme: soft colour washes and lifted surfaces so the page does not look flat.
+   :where() keeps these weak enough for hover styles to still win. */
+:where(:root[data-theme="light"]) body::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
+  radial-gradient(60vw 60vh at 88% 6%, rgb(66 116 255 / .20), transparent 70%),
+  radial-gradient(50vw 60vh at 0% 55%, rgb(32 196 150 / .15), transparent 70%),
+  radial-gradient(55vw 55vh at 92% 96%, rgb(128 96 255 / .13), transparent 70%); }
+:where(:root[data-theme="light"]) :is(.card, .contact-form) { box-shadow: 0 1px 2px rgb(13 22 38 / .05), 0 18px 40px -26px rgb(35 70 160 / .45); }
+:where(:root[data-theme="light"]) .btn:not(.btn-primary) { box-shadow: 0 8px 20px -14px rgb(35 70 160 / .55); }
+:where(:root[data-theme="light"]) .tags li { background: rgb(255 255 255 / .75); }
+:where(:root[data-theme="light"]) .card .tags li { background: #f1f5fd; }
+:where(:root[data-theme="light"]) .project .index { color: color-mix(in srgb, var(--accent) 28%, transparent); }
+/* At the top of the page the bar is clear, so the washes show without a seam. */
+@media (min-width: 701px) { :root[data-theme="light"] .topbar:not(.is-scrolled) { background: transparent; backdrop-filter: none; } }
