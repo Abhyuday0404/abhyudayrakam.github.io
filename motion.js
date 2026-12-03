@@ -78,14 +78,9 @@ async function start() {
 function preloader(intro) {
   const loader = $('.loader');
   if (!root.classList.contains('loading')) { intro.play(); return; }
-  const count = { value: 0 };
   const timeline = gsap.timeline({ onComplete: () => { finishLoading(); smoother?.paused(false); } })
-    .to(count, { value: 100, duration: 1.5, ease: 'power2.inOut', onUpdate: () => {
-      $('.loader-count', loader).textContent = `${Math.round(count.value)}%`;
-      $('.loader-bar i', loader).style.transform = `scaleX(${count.value / 100})`;
-    } }, 0)
-    .from('.loader-log li', { autoAlpha: 0, x: -20, stagger: 0.28, duration: 0.3 }, 0.1)
-    .to('.loader-inner', { autoAlpha: 0, y: -40, duration: 0.3 })
+    .from('.loader-text', { autoAlpha: 0, y: 20, duration: 0.4 })
+    .to('.loader-text', { autoAlpha: 0, y: -40, duration: 0.3 }, '+=0.7')
     .to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.7, ease: 'expo.inOut' })
     .add(() => intro.play(), '-=0.45');
   loader.addEventListener('click', () => { timeline.progress(1); intro.play(); }, { once: true });

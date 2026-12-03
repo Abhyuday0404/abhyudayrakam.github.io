@@ -126,11 +126,7 @@ html.motion { scroll-behavior: auto; }
 .loader { display: none; }
 html.loading { overflow: hidden; }
 html.loading .loader { display: grid; position: fixed; inset: 0; z-index: 200; place-items: center; background: var(--bg); clip-path: inset(0% 0% 0% 0%); cursor: pointer; }
-.loader-inner { width: min(420px, 80vw); font: .8rem var(--mono); color: var(--muted); }
-.loader-log { list-style: none; padding: 0; margin-bottom: 1.5rem; }
-.loader-count { font: 700 clamp(4rem, 14vw, 7rem)/1 var(--display); color: var(--text); font-variant-numeric: tabular-nums; }
-.loader-bar { height: 2px; background: var(--border); margin-top: 1rem; }
-.loader-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transform: scaleX(0); transform-origin: left; }
+.loader-text { margin: 0; padding: 0 1rem; font: 500 clamp(1.4rem, 4vw, 2.2rem) var(--display); color: var(--text); text-align: center; }
 
 
 .rail { position: fixed; z-index: 15; left: 1.1rem; bottom: 1.5rem; display: flex; flex-direction: column; gap: 1.4rem; }
