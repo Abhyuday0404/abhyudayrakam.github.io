@@ -149,16 +149,16 @@ html.loading .loader { display: grid; position: fixed; inset: 0; z-index: 200; p
 .nav-links a { transition: color .2s, letter-spacing .35s var(--ease); }
 .nav-links a:hover { letter-spacing: .12em; }
 
-.hero { display: grid; min-height: 100svh; padding: 90px 0 2rem; overflow: clip; }
-.hero-inner { display: grid; grid-template-rows: 1fr auto; gap: 1.5rem; }
-.hero-stage { position: relative; display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'hello role' 'name role'; align-content: center; align-items: end; column-gap: 2rem; min-height: min(440px, 50svh); padding-bottom: 1rem; max-width: 100%; }
+.hero { display: grid; align-content: center; min-height: min(100svh, 54rem); padding: 90px 0 2rem; overflow: clip; }
+.hero-inner { display: grid; gap: 1.4rem; }
+.hero-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'hello' 'name'; max-width: 100%; }
 .particles { position: absolute; z-index: 1; pointer-events: none; }
 .has-particles .hero-name span { color: transparent; }
 .hero-hello { grid-area: hello; position: relative; font: 1.1rem var(--label); color: var(--accent); }
-.hero-name { grid-area: name; position: relative; font-size: clamp(3.4rem, 10.5vw, 8.8rem); line-height: .94; text-transform: uppercase; letter-spacing: -.035em; pointer-events: none; }
+.hero-name { grid-area: name; position: relative; font-size: max(3.4rem, min(17vw, 26svh, 12.7rem)); line-height: .9; text-transform: uppercase; letter-spacing: -.035em; pointer-events: none; }
 .hero-name > span { display: block; white-space: nowrap; }
 .hero-name .last { color: var(--accent); }
-.hero-role { grid-area: role; position: relative; align-self: end; text-align: right; font: 500 clamp(1.3rem, 2.4vw, 2rem)/1.25 var(--display); }
+.hero-role { position: absolute; right: 0; bottom: .6rem; text-align: right; font: 500 clamp(1.3rem, 2.4vw, 2rem)/1.25 var(--display); }
 .swap { height: 1.25em; overflow: hidden; color: var(--accent-2); white-space: nowrap; }
 .swap span { display: block; animation: swap 7.5s var(--ease) infinite; }
 .swap b { display: block; height: 1.25em; font-weight: 700; }
@@ -202,15 +202,15 @@ html.loading .loader { display: grid; position: fixed; inset: 0; z-index: 200; p
 
 @media (max-width: 900px) {
   .rail { display: none; }
-  .hero-stage { grid-template-columns: 1fr; grid-template-areas: 'hello' 'name' 'role'; min-height: 0; }
-  .hero-role { text-align: left; margin-top: 1rem; }
+  .hero-stage { grid-template-areas: 'hello' 'name' 'role'; }
+  .hero-role { grid-area: role; position: relative; right: auto; bottom: auto; text-align: left; margin-top: 1rem; }
   .hero-foot { flex-direction: column; align-items: flex-start; }
   .service { grid-template-columns: 3rem 1fr; gap: .8rem 1rem; }
   .service > div { grid-column: 2; }
 }
 @media (max-width: 700px) {
   .hero { padding-top: 80px; }
-  .hero-name { font-size: 14.5vw; }
+  .hero-name { font-size: 16.6vw; }
 }
 @media (prefers-reduced-motion: reduce) {
   .swap span { translate: none; }
