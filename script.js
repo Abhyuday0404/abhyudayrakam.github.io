@@ -65,7 +65,7 @@ const lightQuery = window.matchMedia('(prefers-color-scheme: light)');
 function savedTheme() { try { return localStorage.getItem('theme'); } catch { return null; } }
 function applyTheme(theme) {
   root.dataset.theme = theme;
-  document.getElementById('theme-color')?.setAttribute('content', theme === 'light' ? '#eef2fb' : '#090d14');
+  document.getElementById('theme-color')?.setAttribute('content', theme === 'light' ? '#eef2fb' : '#0a0a0a');
   document.querySelector('.theme-toggle')?.setAttribute('aria-label', `Switch to ${theme === 'light' ? 'dark' : 'light'} theme`);
   window.dispatchEvent(new Event('themechange'));
 }
