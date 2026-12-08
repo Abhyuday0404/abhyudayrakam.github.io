@@ -118,7 +118,7 @@ if (context && !motion.matches) {
       const gap = Math.max(3, Math.round(fontSize / 34));
       size = gap - 0.8;
       b.clearRect(0, 0, buffer.width, buffer.height);
-      b.font = `700 ${fontSize}px 'Space Grotesk', system-ui, sans-serif`;
+      b.font = `700 ${fontSize}px ${style.fontFamily}`;
       if ('letterSpacing' in b) b.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
       const text = line.textContent.toUpperCase();
       const metrics = b.measureText(text);
@@ -174,7 +174,7 @@ if (context && !motion.matches) {
     sync();
   };
   readColours();
-  document.fonts.load("700 100px 'Space Grotesk'").catch(() => {}).then(() => {
+  document.fonts.load(`700 100px ${getComputedStyle(name).fontFamily}`).catch(() => {}).then(() => {
     new ResizeObserver(build).observe(stage);
     new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); }).observe(hero);
   });
@@ -218,18 +218,19 @@ if (contactForm) {
       });
       const result = await response.json();
       if (!response.ok || String(result.success) !== 'true') {
-        if (/activat|verify.{0,20}email|confirm.{0,20}email/i.test(String(result.message || ''))) {
-          status.dataset.error = 'true';
-          status.textContent = 'Email delivery is awaiting activation. Please use the direct email link below for now.';
-          return;
-        }
         throw new Error('Submission not confirmed');
       }
       status.textContent = 'Message submitted. Thank you for getting in touch.';
       contactForm.reset();
     } catch {
+      // The form service can be down, so hand the finished message to the visitor's own email app.
       status.dataset.error = 'true';
-      status.textContent = 'We couldn’t confirm your submission. Your message is still here—try again or email me directly.';
+      const link = document.createElement('a');
+      const address = document.querySelector('.contact-links a[href^="mailto:"]').getAttribute('href');
+      const body = `${values.message}\n\n${values.name}\n${values.email}`;
+      link.href = `${address}?subject=${encodeURIComponent(values.subject)}&body=${encodeURIComponent(body)}`;
+      link.textContent = 'Send it from your email app instead →';
+      status.replaceChildren('The form service isn’t responding right now. Your message is still here. ', link);
     } finally {
       clearTimeout(timeout);
       submitting = false;

@@ -135,7 +135,7 @@ function scrollScenes() {
   $$('.timeline > li').forEach(item => rise([...item.children], item, { x: -40, y: 0, stagger: 0.08 }));
 
   heading('#contact h2');
-  rise('#contact .intro', '#contact .intro');
+  rise('#contact .intro, .contact-links li', '#contact .intro');
   rise('.contact-form > .form-field, .contact-form > .form-actions', '.contact-form', { stagger: 0.08, y: 40 });
 }
 
@@ -219,7 +219,7 @@ function targetCursor() {
     root.classList.add('cursor-live');
   });
   document.addEventListener('pointerover', e => {
-    locked = e.target.closest('a, button, input, select, textarea');
+    locked = e.target.closest('a, button, input, textarea');
     frame.classList.toggle('is-locked', !!locked);
     frame.classList.toggle('is-card', !locked && !!e.target.closest('.project'));
     dot.classList.toggle('is-text', !!e.target.closest('input, textarea'));

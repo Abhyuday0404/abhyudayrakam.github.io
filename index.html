@@ -27,7 +27,7 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -173,9 +173,15 @@
       </section>
 
       <section id="contact" class="section">
-        <div class="wrap">
-          <header class="section-head"><p class="kicker" data-scramble>05 / contact</p><h2>Let’s connect and build something meaningful.</h2></header>
-          <p class="intro">I’m open to opportunities in AI, data engineering, machine learning, and software development. Write to <a href="mailto:abhyudayrakam0404@gmail.com">abhyudayrakam0404@gmail.com</a> or use the form.</p>
+        <div class="wrap contact-split">
+          <div class="contact-side">
+            <header class="section-head"><p class="kicker" data-scramble>05 / contact</p><h2>Let’s connect and build something meaningful.</h2></header>
+            <p class="intro">I’m open to opportunities in AI, data engineering, machine learning, and software development.</p>
+            <ul class="contact-links">
+              <li><a href="mailto:abhyudayrakam0404@gmail.com"><span>Email</span><strong>abhyudayrakam0404@gmail.com</strong></a></li>
+              <li><a href="https://github.com/Abhyuday0404"><span>GitHub</span><strong>github.com/Abhyuday0404</strong></a></li>
+            </ul>
+          </div>
           <form class="contact-form" action="https://formsubmit.co/abhyudayrakam0404@gmail.com" method="POST" aria-label="Send a message">
             <input type="hidden" name="_subject" value="New message from your portfolio" />
             <input type="hidden" name="_template" value="table" />
@@ -191,19 +197,9 @@
               <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" aria-describedby="reply-email-help" required />
               <small id="reply-email-help" class="field-help">I’ll use this address to reply to your message.</small>
             </div>
-            <div class="form-field">
+            <div class="form-field form-wide">
               <label for="contact-subject">Subject</label>
               <input id="contact-subject" name="subject" type="text" maxlength="180" required />
-            </div>
-            <div class="form-field">
-              <label for="contact-opportunity">Opportunity type</label>
-              <select id="contact-opportunity" name="opportunity" required>
-                <option>AI/ML opportunity</option>
-                <option>Data engineering</option>
-                <option>Software development</option>
-                <option>Research collaboration</option>
-                <option>Other</option>
-              </select>
             </div>
             <div class="form-field form-wide">
               <label for="contact-message">Message</label>
