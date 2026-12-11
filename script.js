@@ -200,7 +200,7 @@ if (contactForm) {
     const status = contactForm.querySelector('.form-status');
     const original = button.innerHTML;
     const values = Object.fromEntries(new FormData(contactForm));
-    if (values._honey) return;
+    if (values._gotcha) return;
     submitting = true;
     button.disabled = true;
     button.textContent = 'Sending…';
@@ -209,28 +209,32 @@ if (contactForm) {
     status.removeAttribute('data-error');
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20000);
+    // Stays this way only if the service never answers; a refusal replaces it with the real reason.
+    let problem = 'The form service isn’t responding right now.';
     try {
-      const response = await fetch('https://formsubmit.co/ajax/abhyudayrakam0404@gmail.com', {
+      const response = await fetch(contactForm.action, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(values),
+        headers: { Accept: 'application/json' },
+        body: new FormData(contactForm),
         signal: controller.signal,
       });
-      const result = await response.json();
-      if (!response.ok || String(result.success) !== 'true') {
-        throw new Error('Submission not confirmed');
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        const reason = result.errors?.map(error => error.message).join(', ') || result.error;
+        problem = `The form service didn’t accept the message${reason ? ` (${reason})` : ''}.`;
+        throw new Error('Submission refused');
       }
       status.textContent = 'Message submitted. Thank you for getting in touch.';
       contactForm.reset();
     } catch {
-      // The form service can be down, so hand the finished message to the visitor's own email app.
+      // Either way, hand the finished message to the visitor's own email app.
       status.dataset.error = 'true';
       const link = document.createElement('a');
       const address = document.querySelector('.contact-links a[href^="mailto:"]').getAttribute('href');
       const body = `${values.message}\n\n${values.name}\n${values.email}`;
       link.href = `${address}?subject=${encodeURIComponent(values.subject)}&body=${encodeURIComponent(body)}`;
       link.textContent = 'Send it from your email app instead →';
-      status.replaceChildren('The form service isn’t responding right now. Your message is still here. ', link);
+      status.replaceChildren(`${problem} Your message is still here. `, link);
     } finally {
       clearTimeout(timeout);
       submitting = false;
