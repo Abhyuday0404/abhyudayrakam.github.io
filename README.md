@@ -2,7 +2,7 @@
 
 Personal portfolio built with static HTML, CSS and JavaScript, bundled by Vite.
 
-Live site: https://portfolio.abhyuday-rakam.workers.dev/
+Live site: https://abhyudayrakam.tech/
 
 ## Develop and build
 
